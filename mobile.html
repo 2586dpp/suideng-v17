@@ -4,7 +4,7 @@
 <script>
 (()=>{
 'use strict';
-const view=new URLSearchParams(location.search).get('view')==='wide'?'landscape':'portrait';document.title='太岁驾到 · '+(view==='landscape'?'横屏版':'竖屏版');document.querySelector('main small').textContent='丁未迎岁 · '+(view==='landscape'?'横屏试玩':'竖屏试玩');
+const view='portrait';document.title='太岁驾到 · 丁未迎岁';document.querySelector('main small').textContent='丁未迎岁 · 邀请试玩';
 const original=location.hash.slice(1),parts=original.match(/^v17\.([\w-]{43})(\.lite)?$/),clean=location.pathname+location.search;
 const id=k=>document.getElementById(k),show=(a,b)=>{id('msg').textContent=a;id('detail').textContent=b};
 if(location.hash)try{history.replaceState(null,'',clean)}catch{}
@@ -36,8 +36,8 @@ const cache=new Map();function clip(n){const name=media[n];if(!name)return Promi
  return cache.get(name)
 }
 function mount17(page,options){
- const mode=options.view, landscape=mode==='landscape';
- const frame=document.createElement('iframe');frame.id='stage17';frame.title='太岁驾到 · '+(landscape?'横屏':'竖屏');
+ const mode=options.view;
+ const frame=document.createElement('iframe');frame.id='stage17';frame.title='太岁驾到 · 丁未迎岁';
  const root=document.documentElement,body=document.body;
  root.style.cssText=body.style.cssText='margin:0;width:100%;height:100%;min-height:0;overflow:hidden;background:#102729;display:block;overscroll-behavior:none';
  frame.style.cssText='position:absolute;display:block;top:0;left:0;border:0;transform-origin:0 0;background:#102729;color-scheme:normal;max-width:none;max-height:none;';
@@ -54,12 +54,12 @@ function mount17(page,options){
   const typing=focused&&['INPUT','TEXTAREA','SELECT'].includes(focused.tagName);
   if(typing&&Math.abs(innerWidth-(frame.lastWidth||0))<4&&innerHeight<frame.lastHeight-90)return;
   frame.lastWidth=innerWidth;frame.lastHeight=innerHeight;
-  const turn=mobile&&landscape!==(w>h);
-  if(!mobile){if(landscape)h=Math.min(h,Math.round(w*9/16));else w=Math.min(w,Math.round(h*.515))}
+  const turn=mobile&&w>h;
+  if(!mobile)w=Math.min(w,Math.round(h*.515));
   const width=turn?h:w,height=turn?w:h,x=l+(innerWidth-l-r-w)/2,y=t+(innerHeight-t-b-h)/2;
   const id=[width,height,x,y,turn].join('/');if(id===last)return;last=id;
   frame.style.width=width+'px';frame.style.height=height+'px';
-  frame.style.transform=turn?(landscape?'translate('+(x+w)+'px,'+y+'px) rotate(90deg)':'translate('+x+'px,'+(y+h)+'px) rotate(-90deg)'):'translate('+x+'px,'+y+'px)';
+  frame.style.transform=turn?'translate('+x+'px,'+(y+h)+'px) rotate(-90deg)':'translate('+x+'px,'+y+'px)';
   frame.dataset.turned=turn?'yes':'no';
  }
  function queue(){if(!pending)pending=requestAnimationFrame(fit)}
