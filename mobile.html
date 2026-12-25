@@ -66,6 +66,10 @@ function mount17(page,options){
  fit();addEventListener('resize',queue);addEventListener('orientationchange',queue);addEventListener('pageshow',queue);window.visualViewport?.addEventListener('resize',queue);
  const game=frame.contentWindow,doc=frame.contentDocument;
  doc.open();Object.assign(game,{suiView:mode,suiPath:location.pathname.slice(0,location.pathname.lastIndexOf('/')+1),suiClip:options.clip,suiLite:options.lite,suiReload:options.reload});
+ // 存档切换使用外层的导航类型。iframe 每次创建时一律报告 navigate。
+ const nav=performance.getEntriesByType?.('navigation')?.[0]?.type||'navigate';
+ const mode17=nav==='reload'||nav==='back_forward'?nav:'navigate';
+ page=page.replace("navigation=performance.getEntriesByType?.('navigation')?.[0]?.type",'navigation='+JSON.stringify(mode17));
  doc.write(page);doc.close();doc.addEventListener('focusout',()=>setTimeout(queue,200));
 }
 async function open(){
