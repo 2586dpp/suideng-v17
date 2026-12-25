@@ -1,0 +1,159 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; connect-src 'self'; img-src data: blob:; media-src data: blob:; worker-src blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>太岁驾到 · 邀请试玩</title>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 26%,#26423f,#102729 64%,#0a2022);color:#ffe6ae;display:grid;place-items:center;text-align:center;font-family:'Songti SC','STSong',serif}main{position:relative;width:min(90vw,420px);padding:35px 20px 43px}svg{width:94px;height:126px;filter:drop-shadow(0 5px 20px #db63273a)}small{display:block;color:#e0b577;letter-spacing:.24em;margin:11px 0 12px}h1{font-weight:500;margin:8px 0;font-size:clamp(34px,10vw,52px);letter-spacing:.14em;text-indent:.14em}#cut{width:73%;margin:22px auto;background:linear-gradient(90deg,transparent,#d5a565,transparent);height:1px}#cut:after{content:'';display:block;position:relative;top:-4px;margin:auto;width:9px;height:9px;transform:rotate(45deg);background:#bf482e;border:1px solid #f3cd8d}p{margin:6px 0;color:#f9edd7;font:16px/1.8 system-ui,sans-serif}#detail{font-size:13px;color:#cccfbf}progress{display:block;accent-color:#efb054;width:75%;height:7px;margin:18px auto}button{background:#ffdf9f;color:#472818;border:0;font:16px system-ui;border-radius:24px;padding:11px 30px;margin:18px 4px 0}[hidden]{display:none!important}@media(max-height:500px){svg{height:65px}main{padding:8px 14px}h1{font-size:30px}#cut{margin:16px auto}}@media(orientation:landscape) and (max-height:530px){main{padding:8px 12px}svg{width:53px;height:72px}h1{font-size:32px}#cut{margin:9px auto}small{margin:3px auto}}
+#entry{margin:20px auto 0;max-width:332px}#invite{display:block;width:100%;min-height:80px;resize:vertical;padding:12px 14px;background:#0d2526;color:#fff2d4;border:1px solid #b69a69;border-radius:12px;font:16px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}#invite::placeholder{color:#c7cbbe}button{min-height:46px;cursor:pointer}#entry button{min-width:66%;font-weight:600;margin-top:16px}#invite:focus,button:focus-visible{outline:2px solid #ffdb93;outline-offset:3px}#detail{font-size:14px;max-width:320px;margin:6px auto;text-wrap:pretty}#msg{font-size:18px;color:#ffe5aa}#entry p{font-size:12px;color:#c7c8b9;margin-top:14px}main{width:min(96vw,420px)}@media(max-height:680px){main{padding:12px 18px}svg{height:76px}#cut{margin:14px auto}#entry{margin-top:12px}h1{font-size:34px}}
+</style></head>
+<body><main><svg viewBox="0 0 100 136" fill="none" stroke="#e7bc79" stroke-width="1.6" aria-hidden="true"><path d="M50 0v20M26 22h48M50 93v37M46 110v22m8-22v22"/><rect x="32" y="16" width="36" height="10" rx="3" fill="#ad4424"/><path d="M30 25C-1 31-2 80 30 87h40c32-7 31-56 0-62Z" fill="#a53322"/><ellipse cx="50" cy="56" rx="29" ry="33" fill="#c94626"/><path d="M44 24c-12 8-12 55 0 64m12-64c12 8 12 55 0 64"/><path d="m50 35 21 21-21 21-21-21Z" fill="#822b1c"/><text x="50" y="64" font-size="22" fill="#ffe6a7" stroke="none" text-anchor="middle">岁</text><rect x="32" y="87" width="36" height="7" rx="2" fill="#d59344"/><path d="m50 97 5 6-5 6-5-6Z" fill="#b23b20"/></svg><small>丁未迎岁 · 邀请试玩</small><h1>太岁驾到</h1><div id="cut"></div><p id="msg" role="status">请使用邀请二维码进入</p><p id="detail">在微信里长按原图，选择「识别图中二维码」</p><form id="entry" hidden autocomplete="off"><textarea id="invite" maxlength="4096" rows="2" aria-label="完整邀请链接或备用邀请码" placeholder="在这里粘贴链接或邀请码" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off"></textarea><button type="submit">进入游戏</button><p>请从邀请消息中复制，游戏打开后地址栏会隐藏邀请码。</p></form><progress hidden id="meter" max="100" value="0"></progress><button id="again" hidden>重新加载</button><noscript>请使用支持 JavaScript 的浏览器扫码。</noscript></main>
+<script>
+(()=>{
+'use strict';
+const view='portrait';document.title='太岁驾到 · 丁未迎岁';document.querySelector('main small').textContent='丁未迎岁 · 邀请试玩';
+const id=k=>document.getElementById(k),show=(a,b)=>{id('msg').textContent=a;id('detail').textContent=b};
+const clean=location.pathname,form=id('entry'),field=id('invite');
+const reloadSlot='suideng.v17.play.resume';
+const navType=performance.getEntriesByType?.('navigation')?.[0]?.type;
+const prior=history.state?.play17;
+const original=location.hash.slice(1);
+function hideInvite(){try{history.replaceState(null,'',clean)}catch{}}
+hideInvite();
+// 仅在同一历史记录刷新时尝试恢复。新窗口直接访问普通网址仍需邀请。
+let resume='';
+try{
+ const saved=JSON.parse(sessionStorage.getItem(reloadSlot)||'null');
+ sessionStorage.removeItem(reloadSlot);
+ if(!original && navType==='reload' && prior && prior===saved?.id && saved.until>Date.now())resume=saved.code;
+}catch{}
+function parseInvite(input){
+ if(!input||input.length>4096)return null;
+ let text=input.trim();
+ try{text=decodeURIComponent(text)}catch{return null}
+ text=text.replace(/[\s\u200b-\u200d\ufeff]/g,'').replace(/^[「『【（(“<"']+|[」』】）)”>"'。！？，、：；.,!?:;…]+$/g,'');
+ // 从粘贴的网址中只取片段，不访问粘贴的网址。
+ if(/^https?:\/\//i.test(text)){
+  const hash=text.indexOf('#');if(hash<0)return null;
+  text=text.slice(hash+1);
+ }
+ text=text.replace(/^＃|^#/,'').replace(/#wechat_redirect$/i,'').replace(/[?&](?:from|isappinstalled|scene|share_token)=[^#]*$/i,'');
+ const hex=/^TS17([0-9a-f]{64})(\.lite)?$/i.exec(text);
+ if(hex){
+  const bytes=hex[1].match(/../g).map(pair=>parseInt(pair,16));
+  const code=btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return {code,lite:!!hex[2]};
+ }
+ const old=/^(?:v17\.)?([\w-]{43})(\.lite)?$/.exec(text);
+ return old?{code:old[1],lite:!!old[2]}:null;
+}
+function promptInvite(message){
+ show(message,'长按识别邀请二维码，或在下方粘贴完整邀请链接或备用邀请码。');
+ form.hidden=false;field.value='';id('meter').hidden=true;id('again').hidden=true;
+}
+if(!window.crypto?.subtle || !window.DecompressionStream){show('请用新版浏览器打开','请复制原消息中的完整链接，用新版 Safari、Edge 或 Chrome 打开。');return}
+let busy=false;
+function start(text){
+ if(busy)return;
+ const invitation=parseInvite(text);
+ if(!invitation){promptInvite(text?'没有收到完整的邀请':'请使用试玩邀请进入');return}
+ busy=true;form.hidden=true;field.value='';field.blur();
+ launch(invitation.code,invitation.lite);
+}
+form.addEventListener('submit',event=>{event.preventDefault();start(field.value)});
+addEventListener('hashchange',()=>{
+ const fragment=location.hash.slice(1);hideInvite();
+ if(fragment&&!busy)start(fragment);
+});
+start(original||resume);
+function launch(keyText,lite){
+const sizes={"mobile17.bin":18065,"c00.bin": 3900028, "c01.bin": 3900028, "c02.bin": 3900028, "c03.bin": 2490554, "m00.bin": 1019788, "m01.bin": 1083868, "m02.bin": 990748, "m03.bin": 1050748, "m04.bin": 977068, "m05.bin": 1083868, "m06.bin": 1035148, "m07.bin": 1119388, "m08.bin": 1050748, "m09.bin": 963628, "m10.bin": 250828, "m11.bin": 250828, "m12.bin": 250828, "m13.bin": 250828, "m14.bin": 250828, "m15.bin": 250828, "m16.bin": 250828, "m17.bin": 604108, "m18.bin": 490828, "m19.bin": 3247036, "m20.bin": 3413380, "m21.bin": 3452764, "m22.bin": 3553180, "m23.bin": 4367332, "m24.bin": 4254124, "m25.bin": 4493380, "m26.bin": 4990108, "m27.bin": 2590396, "m28.bin": 2550412, "m29.bin": 4919260, "m30.bin": 4665748, "m31.bin": 299880, "m32.bin": 299880, "m33.bin": 299880, "m34.bin": 299880, "m35.bin": 299880, "m36.bin": 299880, "pass.bin": 46},media={"track-dew": "m00.bin", "track-pine": "m01.bin", "track-eave": "m02.bin", "track-isle": "m03.bin", "track-bamboo": "m04.bin", "track-cloud": "m05.bin", "track-moon": "m06.bin", "track-ink": "m07.bin", "track-tea": "m08.bin", "track-coffee": "m09.bin", "track-hearth": "m10.bin", "track-path": "m11.bin", "track-health": "m12.bin", "track-loveSong": "m13.bin", "track-harvest": "m14.bin", "track-rest": "m15.bin", "track-study": "m16.bin", "track-seasons": "m17.bin", "track-lanterns": "m18.bin", "track-01A": "m19.bin", "track-01B": "m20.bin", "track-02A": "m21.bin", "track-02B": "m22.bin", "track-03A": "m23.bin", "track-03B": "m24.bin", "track-04A": "m25.bin", "track-04B": "m26.bin", "track-05A": "m27.bin", "track-05B": "m28.bin", "track-06A": "m29.bin", "track-06B": "m30.bin", "sample-01A": "m31.bin", "sample-02A": "m32.bin", "sample-03A": "m33.bin", "sample-04A": "m34.bin", "sample-05A": "m35.bin", "sample-06A": "m36.bin"},core=["c00.bin", "c01.bin", "c02.bin", "c03.bin"];
+const meter=id('meter'),retry=id('again'),total=core.reduce((n,k)=>n+sizes[k],0),loaded={};let key;
+function restart(lite=false){history.replaceState(null,'',clean+'#v17.'+keyText+(lite?'.lite':''));location.reload()}
+retry.onclick=()=>restart(lite);
+function update(name,value){loaded[name]=value;const amount=Object.values(loaded).reduce((a,b)=>a+b,0);meter.value=Math.min(99,100*amount/total);show('山门将启 · '+Math.floor(meter.value)+'%', '正在准备画面，首次加载约 '+Math.ceil(total/1000000)+' MB')}
+async function read(name,main=false){
+ if(!Object.hasOwnProperty.call(sizes,name))throw Error('asset');
+ for(let trial=0;trial<2;trial++){
+ const ctrl=new AbortController();let timer;
+ const tick=()=>{clearTimeout(timer);timer=setTimeout(()=>ctrl.abort(),main?45000:22000)};
+ try{
+ tick();const res=await fetch('./'+name,{signal:ctrl.signal,cache:trial?'reload':'default',credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!res.ok)throw Error('fetch');let data;
+ if(main&&res.body&&res.body.getReader){const r=res.body.getReader();data=new Uint8Array(sizes[name]);let n=0;
+ while(true){const step=await r.read();if(step.done)break;tick();data.set(step.value,n);n+=step.value.length;update(name,n)}if(n!==data.length)throw Error('size')}
+ else{data=new Uint8Array(await res.arrayBuffer());if(data.length!==sizes[name])throw Error('size');if(main)update(name,data.length)}
+ return await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode('suideng-v17/'+name)},key,data.subarray(12));
+ }catch(e){if(e.name==='OperationError'||trial)throw e}finally{clearTimeout(timer)}
+ }
+}
+const cache=new Map();function clip(n){const name=media[n];if(!name)return Promise.reject(Error('unknown'));if(!cache.has(name)){
+ if(cache.size>=4)cache.delete(cache.keys().next().value);
+ const p=read(name).then(bytes=>new Blob([bytes],{type:'audio/mpeg'}));cache.set(name,p);p.catch(()=>{if(cache.get(name)===p)cache.delete(name)})}
+ return cache.get(name)
+}
+function mount17(page,options){
+ const mode=options.view;
+ const frame=document.createElement('iframe');frame.id='stage17';frame.title='太岁驾到 · 丁未迎岁';
+ const root=document.documentElement,body=document.body;
+ root.style.cssText=body.style.cssText='margin:0;width:100%;height:100%;min-height:0;overflow:hidden;background:#102729;display:block;overscroll-behavior:none';
+ frame.style.cssText='position:absolute;display:block;top:0;left:0;border:0;transform-origin:0 0;background:#102729;color-scheme:normal;max-width:none;max-height:none;';
+ const safe=document.createElement('div');safe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+ body.replaceChildren(safe,frame);
+ const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0||Math.min(innerWidth,innerHeight)<550;
+ let last='',pending=0;
+ function fit(){
+  pending=0;
+  const s=getComputedStyle(safe),t=parseFloat(s.paddingTop)||0,r=parseFloat(s.paddingRight)||0,b=parseFloat(s.paddingBottom)||0,l=parseFloat(s.paddingLeft)||0;
+  let w=innerWidth-l-r,h=innerHeight-t-b;
+  if(w<80||h<80)return;
+  const focused=frame.contentDocument?.activeElement;
+  const typing=focused&&['INPUT','TEXTAREA','SELECT'].includes(focused.tagName);
+  if(typing&&Math.abs(innerWidth-(frame.lastWidth||0))<4&&innerHeight<frame.lastHeight-90)return;
+  frame.lastWidth=innerWidth;frame.lastHeight=innerHeight;
+  const turn=mobile&&w>h;
+  if(!mobile)w=Math.min(w,Math.round(h*.515));
+  const width=turn?h:w,height=turn?w:h,x=l+(innerWidth-l-r-w)/2,y=t+(innerHeight-t-b-h)/2;
+  const id=[width,height,x,y,turn].join('/');if(id===last)return;last=id;
+  frame.style.width=width+'px';frame.style.height=height+'px';
+  frame.style.transform=turn?'translate('+x+'px,'+(y+h)+'px) rotate(-90deg)':'translate('+x+'px,'+y+'px)';
+  frame.dataset.turned=turn?'yes':'no';
+ }
+ function queue(){if(!pending)pending=requestAnimationFrame(fit)}
+ fit();addEventListener('resize',queue);addEventListener('orientationchange',queue);addEventListener('pageshow',queue);window.visualViewport?.addEventListener('resize',queue);
+ const game=frame.contentWindow,doc=frame.contentDocument;
+ doc.open();Object.assign(game,{suiView:mode,suiPath:location.pathname.slice(0,location.pathname.lastIndexOf('/')+1),suiClip:options.clip,suiLite:options.lite,suiReload:options.reload});
+ // 存档切换使用外层的导航类型。iframe 每次创建时一律报告 navigate。
+ const nav=performance.getEntriesByType?.('navigation')?.[0]?.type||'navigate';
+ const mode17=nav==='reload'||nav==='back_forward'?nav:'navigate';
+ page=page.replace("navigation=performance.getEntriesByType?.('navigation')?.[0]?.type",'navigation='+JSON.stringify(mode17));
+ doc.write(page);doc.close();doc.addEventListener('focusout',()=>setTimeout(queue,200));
+}
+async function open(){
+ show('正在核对邀请','请稍候');meter.hidden=false;
+ const raw=Uint8Array.from(atob(keyText.replace(/-/g,'+').replace(/_/g,'/')+'='),x=>x.charCodeAt(0));
+ if(btoa(String.fromCharCode(...raw)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')!==keyText)throw new DOMException('format','OperationError');
+ key=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);raw.fill(0);
+ await read('pass.bin');
+ // 刷新前短暂保留已核对的邀请，记录本身只含随机标识。禁用存储时仍能用原邀请进入。
+ try{
+  const stamp=crypto.getRandomValues(new Uint32Array(4)).join('-');
+  history.replaceState({play17:stamp},'',clean);
+  addEventListener('pagehide',event=>{
+   if(event.persisted || history.state?.play17!==stamp)return;
+   try{sessionStorage.setItem(reloadSlot,JSON.stringify({id:stamp,until:Date.now()+90000,code:'v17.'+keyText+(lite?'.lite':'')}))}catch{}
+  },{once:true});
+ }catch{}
+ update('start',0);const [patch,parts17]=await Promise.all([read('mobile17.bin'),Promise.all(core.map(name=>read(name,true)))]);
+ meter.value=100;show('正在推开山门','即将进入太岁驾到');
+ const stream=new Blob(parts17).stream().pipeThrough(new DecompressionStream('gzip'));
+ const rawGame=new Uint8Array(await new Response(stream).arrayBuffer()),recipe=JSON.parse(new TextDecoder().decode(patch));
+ if(rawGame.byteLength!==recipe.length)throw Error('version');
+ const chunks=[];let offset=0;
+ for(const [start,end,body] of recipe.edits){
+  if(start<offset||end<start||end>rawGame.byteLength)throw Error('version');
+  chunks.push(rawGame.subarray(offset,start),body);offset=end;
+ }
+ chunks.push(rawGame.subarray(offset));
+ const page=await new Blob(chunks).text();
+ mount17(page,{view,clip,lite,reload:(next=lite)=>restart(next)});
+}
+open().catch(e=>{meter.hidden=true;if(e.name==='OperationError'){busy=false;promptInvite('邀请未通过验证，请重新粘贴');return}show('山门暂时未能打开','请检查网络后重试，或更换浏览器重新扫码');retry.hidden=false});
+}
+})();
+</script></body></html>
